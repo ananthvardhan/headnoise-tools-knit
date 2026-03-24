@@ -1,0 +1,835 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Knit — Headnoise by Ananth Vardhan</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+body{background:#111;color:#e0e0d8;font-family:'Space Mono',monospace;font-size:11px;display:flex;flex-direction:column;height:100vh;overflow:hidden;}
+header{display:flex;justify-content:space-between;align-items:center;padding:10px 18px;border-bottom:1px solid #1a1a1a;flex-shrink:0;gap:8px;}
+.hl{font-size:10px;color:#888;letter-spacing:0.12em;white-space:nowrap;}
+.hc{font-size:11px;letter-spacing:0.16em;color:#ccc;}
+.hbtns{display:flex;gap:6px;flex-shrink:0;}
+.hbtn{padding:3px 10px;font-size:10px;background:none;border:1px solid #2a2a2a;color:#888;cursor:pointer;font-family:'Space Mono',monospace;transition:all 0.12s;white-space:nowrap;}
+.hbtn:hover{border-color:#3af;color:#3af;}
+.hbtn.active{background:#3af;border-color:#3af;color:#000;}
+.main{display:flex;flex:1;overflow:hidden;}
+#wrap{flex:1;display:flex;align-items:center;justify-content:center;background:#000;overflow:hidden;position:relative;min-width:0;}
+#wrap.free canvas{width:100%!important;height:100%!important;}
+#wrap.fixed canvas{display:block;box-shadow:0 0 0 1px #222;}
+canvas{display:block;}
+.panel{width:272px;flex-shrink:0;background:#0f0f0f;border-left:1px solid #1a1a1a;overflow-y:auto;padding-bottom:40px;}
+.panel::-webkit-scrollbar{width:2px;}
+.panel::-webkit-scrollbar-thumb{background:#222;}
+.sec{padding:8px 13px 3px;font-size:9px;color:#999;letter-spacing:0.18em;text-transform:uppercase;border-top:1px solid #222;margin-top:2px;}
+.sec:first-child{border-top:none;}
+.row{display:flex;align-items:center;padding:2px 13px;gap:7px;min-height:25px;}
+.row label{color:#ddd;font-size:10px;min-width:88px;flex-shrink:0;}
+input[type=range]{flex:1;height:2px;appearance:none;background:#333;outline:none;cursor:pointer;min-width:0;}
+input[type=range]::-webkit-slider-thumb{appearance:none;width:10px;height:10px;background:#3af;border-radius:0;}
+.val{font-size:10px;min-width:30px;text-align:right;color:#fff;flex-shrink:0;}
+textarea{flex:1;background:#161616;border:1px solid #222;color:#fff;font-family:'Space Mono',monospace;font-size:12px;padding:5px 7px;outline:none;letter-spacing:0.08em;resize:vertical;min-height:60px;line-height:1.6;}
+textarea:focus{border-color:#3af;}
+.swrow{display:flex;align-items:center;padding:2px 13px;gap:7px;min-height:25px;}
+.swrow label{color:#ddd;font-size:10px;min-width:88px;flex-shrink:0;}
+.sw{width:52px;height:18px;border:1px solid #444;position:relative;overflow:hidden;flex-shrink:0;cursor:pointer;}
+.sw input[type=color]{position:absolute;inset:-4px;width:calc(100%+8px);height:calc(100%+8px);opacity:0;cursor:pointer;}
+.swbg{position:absolute;inset:0;pointer-events:none;}
+.pills{display:flex;flex-wrap:wrap;gap:3px;padding:4px 13px;}
+.pill{padding:3px 8px;font-size:9px;letter-spacing:0.07em;background:none;border:1px solid #333;color:#aaa;cursor:pointer;font-family:'Space Mono',monospace;transition:all 0.12s;}
+.pill:hover{border-color:#3af;color:#aaa;}
+.pill.on{background:#3af;border-color:#3af;color:#000;font-weight:700;}
+.sizepills{display:flex;gap:3px;padding:4px 13px;}
+.sp{flex:1;padding:3px 0;font-size:9px;text-align:center;background:none;border:1px solid #333;color:#aaa;cursor:pointer;font-family:'Space Mono',monospace;transition:all 0.12s;}
+.sp:hover{border-color:#3af;color:#aaa;}
+.sp.on{background:#3af;border-color:#3af;color:#000;font-weight:700;}
+.randbtn{display:block;margin:7px 13px 3px;padding:6px;background:none;border:1px solid #c8ff00;color:#c8ff00;font-family:'Space Mono',monospace;font-size:10px;cursor:pointer;letter-spacing:0.1em;width:calc(100% - 26px);transition:all 0.12s;}
+.randbtn:hover{background:#c8ff00;color:#000;}
+.savebtn{display:block;margin:3px 13px;padding:6px;background:none;border:1px solid #333;color:#aaa;font-family:'Space Mono',monospace;font-size:10px;cursor:pointer;letter-spacing:0.08em;width:calc(100% - 26px);transition:all 0.12s;}
+.savebtn:hover{border-color:#3af;color:#3af;}
+#progWrap{display:none;margin:4px 13px;height:2px;background:#222;}
+#progBar{height:100%;background:#3af;width:0%;transition:width 0.08s;}
+#progLbl{display:none;text-align:center;font-size:9px;color:#3af;padding:2px 13px 4px;}
+.imgdrop{margin:4px 13px;border:1px dashed #444;padding:8px;text-align:center;font-size:10px;color:#aaa;cursor:pointer;transition:all 0.15s;position:relative;}
+.imgdrop:hover,.imgdrop.over{border-color:#3af;color:#3af;}
+.imgdrop input{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%;height:100%;}
+footer{padding:4px 18px;border-top:1px solid #222;font-size:9px;color:#666;flex-shrink:0;display:flex;justify-content:space-between;}
+</style>
+</head>
+<body>
+<header>
+  <span class="hl">Headnoise by Ananth Vardhan</span>
+  <span class="hc">Knit</span>
+  <div class="hbtns">
+    <button class="hbtn active" id="btnPlay">⏸</button>
+    <button class="hbtn" id="btnRand">⚄ Random</button>
+  </div>
+</header>
+<div class="main">
+<div id="wrap" class="free"><canvas id="c"></canvas></div>
+<div class="panel">
+
+  <div class="sec">▸ Canvas Size</div>
+  <div class="sizepills">
+    <button class="sp on" data-size="free">Free</button>
+    <button class="sp" data-size="1:1">1:1</button>
+    <button class="sp" data-size="9:16">9:16</button>
+    <button class="sp" data-size="16:9">16:9</button>
+  </div>
+
+  <div class="sec">▸ Text</div>
+  <div style="padding:4px 13px;">
+    <textarea id="textInput" rows="3" placeholder="Type here&#10;Each line = new row">FORM
+VOID</textarea>
+  </div>
+  <div class="row"><label>Stitch Size</label><input type="range" id="rSz" min="6" max="40" value="18" step="1"><span class="val" id="vSz">18</span></div>
+  <div class="row"><label>Letter Scale</label><input type="range" id="rSc" min="1" max="8" value="4" step="1"><span class="val" id="vSc">4</span></div>
+  <div class="row"><label>Spacing</label><input type="range" id="rGap" min="0" max="10" value="2" step="1"><span class="val" id="vGap">2</span></div>
+  <div class="row"><label>Repeat Fill</label><input type="range" id="rRepeat" min="1" max="8" value="1" step="1"><span class="val" id="vRepeat">1×</span></div>
+
+  <div class="sec">▸ Yarn Type</div>
+  <div class="pills" id="yarnPills">
+    <button class="pill on" data-yarn="wool">Wool</button>
+    <button class="pill" data-yarn="cotton">Cotton</button>
+    <button class="pill" data-yarn="chunky">Chunky</button>
+    <button class="pill" data-yarn="silk">Silk</button>
+    <button class="pill" data-yarn="linen">Linen</button>
+    <button class="pill" data-yarn="mohair">Mohair</button>
+  </div>
+
+  <div class="sec">▸ Yarn Detail</div>
+  <div class="row"><label>Thickness</label><input type="range" id="rThick" min="20" max="95" value="72" step="1"><span class="val" id="vThick">72%</span></div>
+  <div class="row"><label>Highlight</label><input type="range" id="rHi" min="0" max="100" value="55" step="1"><span class="val" id="vHi">55</span></div>
+  <div class="row"><label>Shadow</label><input type="range" id="rSh" min="0" max="100" value="60" step="1"><span class="val" id="vSh">60</span></div>
+  <div class="row"><label>Feathers</label><input type="range" id="rFuzz" min="0" max="100" value="22" step="1"><span class="val" id="vFuzz">22</span></div>
+  <div class="row"><label>Feather Len</label><input type="range" id="rFLen" min="1" max="8" value="3" step="0.5"><span class="val" id="vFLen">3</span></div>
+
+  <div class="sec">▸ Color</div>
+  <div class="swrow"><label>BG Yarn</label><div class="sw"><div class="swbg" id="swBg" style="background:#4a6fa5"></div><input type="color" id="cBg" value="#4a6fa5"></div></div>
+  <div class="swrow"><label>Letter Yarn</label><div class="sw"><div class="swbg" id="swTx" style="background:#e8c4b0"></div><input type="color" id="cTx" value="#e8c4b0"></div></div>
+
+  <div class="sec">▸ Motion</div>
+  <div class="pills" id="motionPills">
+    <button class="pill on" data-m="none">Static</button>
+    <button class="pill" data-m="arcade">8-bit</button>
+  </div>
+
+  <div class="sec" id="arcadeControls" style="display:none;">▸ 8-bit Controls</div>
+  <div id="arcadePanel" style="display:none;">
+    <div class="row"><label>Direction</label>
+      <div style="display:flex;gap:3px;flex:1;">
+        <button class="pill on" id="arcadeH" style="flex:1;">Horizontal</button>
+        <button class="pill"    id="arcadeV" style="flex:1;">Vertical</button>
+      </div>
+    </div>
+    <div class="row"><label>Speed</label><input type="range" id="rMSpeed" min="0.1" max="5" value="1" step="0.1"><span class="val" id="vMSpeed">1.0</span></div>
+  </div>
+
+
+  <div class="sec">▸ Image Import</div>
+  <div class="imgdrop" id="imgDrop">
+    ↑ Drop PNG / SVG to knit-ify
+    <input type="file" id="imgFile" accept="image/png,image/svg+xml,image/jpeg">
+  </div>
+  <div id="imgClearRow" style="display:none;">
+    <div class="row"><label>Image Size</label><input type="range" id="rImgScale" min="10" max="300" value="100" step="1"><span class="val" id="vImgScale">100%</span></div>
+    <div style="padding:0 13px 4px;"><button class="savebtn" id="imgClear" style="margin:0;width:100%;">✕ Clear image</button></div>
+  </div>
+
+  <div class="sec">▸ Export</div>
+  <button class="randbtn" id="btnRand2">⚄ Randomise Everything</button>
+  <button class="savebtn" id="savePng">↓ Save PNG</button>
+  <button class="savebtn" id="saveSeq">⏺ PNG Sequence (2 loops)</button>
+  <div id="progWrap"><div id="progBar"></div></div>
+  <div id="progLbl"></div>
+
+</div>
+</div>
+<footer>
+  <span>Knit — Headnoise by Ananth Vardhan</span>
+  <span>Space: play/pause · R: random · S: save</span>
+</footer>
+
+<script>
+const canvas=document.getElementById('c');
+const ctx=canvas.getContext('2d');
+const wrap=document.getElementById('wrap');
+
+// ── STATE ─────────────────────────────────────────────────────────────────
+const S={
+  text:'FORM\nVOID', sz:18, sc:4, gap:2, repeat:1, arcadeDir:'horizontal', imgScale:100,
+  yarn:'wool', thick:72, hi:55, sh:60, fuzz:22, flen:3,
+  bg:'#4a6fa5', tx:'#e8c4b0',
+  motion:'none', mspeed:1,
+  sizeMode:'free',
+};
+let T=0, playing=true, rafId=null;
+let knitProg=0, unravelPh=0;
+let importedImg=null;
+let cachedMap=null, mapCols=0, mapRows=0, mapSw=0, mapSh=0;
+
+// ── CANVAS SIZE ──────────────────────────────────────────────────────────
+function applySize(){
+  const el=wrap;
+  const ew=el.offsetWidth||800, eh=el.offsetHeight||600;
+  if(S.sizeMode==='free'){
+    wrap.className='free';
+    canvas.width=ew; canvas.height=eh;
+    canvas.style.width=''; canvas.style.height='';
+  } else {
+    wrap.className='fixed';
+    const [rw,rh]=S.sizeMode.split(':').map(Number);
+    let cw=ew-20, ch=cw*rh/rw;
+    if(ch>eh-20){ch=eh-20;cw=ch*rw/rh;}
+    canvas.width=Math.floor(cw); canvas.height=Math.floor(ch);
+    canvas.style.width=canvas.width+'px'; canvas.style.height=canvas.height+'px';
+  }
+  cachedMap=null;
+}
+document.querySelectorAll('[data-size]').forEach(b=>{
+  b.addEventListener('click',()=>{
+    document.querySelectorAll('[data-size]').forEach(x=>x.classList.remove('on'));
+    b.classList.add('on'); S.sizeMode=b.dataset.size; applySize(); invalidate();
+  });
+});
+window.addEventListener('resize',()=>{if(S.sizeMode==='free'){applySize();invalidate();}});
+
+// ── COLOR UTILS ──────────────────────────────────────────────────────────
+function hexRgb(h){const n=parseInt(h.replace('#',''),16);return[(n>>16)&255,(n>>8)&255,n&255];}
+function rgbHex(r,g,b){return'#'+[r,g,b].map(v=>Math.max(0,Math.min(255,Math.round(v))).toString(16).padStart(2,'0')).join('');}
+function adjustColor(hex,ld){
+  let[r,g,b]=hexRgb(hex);r/=255;g/=255;b/=255;
+  const max=Math.max(r,g,b),min=Math.min(r,g,b);
+  let h2,s,l=(max+min)/2;
+  if(max===min){h2=s=0;}
+  else{const d=max-min;s=l>0.5?d/(2-max-min):d/(max+min);
+    switch(max){case r:h2=((g-b)/d+(g<b?6:0))/6;break;case g:h2=((b-r)/d+2)/6;break;default:h2=((r-g)/d+4)/6;}}
+  l=Math.max(0,Math.min(1,l+ld));
+  function h2r(p,q,t){if(t<0)t+=1;if(t>1)t-=1;if(t<1/6)return p+(q-p)*6*t;if(t<1/2)return q;if(t<2/3)return p+(q-p)*(2/3-t)*6;return p;}
+  let nr,ng,nb;
+  if(s===0){nr=ng=nb=l;}else{const q=l<0.5?l*(1+s):l+s-l*s,p=2*l-q;nr=h2r(p,q,h2+1/3);ng=h2r(p,q,h2);nb=h2r(p,q,h2-1/3);}
+  return rgbHex(nr*255,ng*255,nb*255);
+}
+
+// ── YARN TYPE PRESETS ────────────────────────────────────────────────────
+const YARN_TYPES={
+  wool:  {thick:72,hi:55,sh:60,fuzz:22,flen:3},
+  cotton:{thick:78,hi:45,sh:50,fuzz:5, flen:1.5},
+  chunky:{thick:88,hi:60,sh:65,fuzz:15,flen:2.5},
+  silk:  {thick:65,hi:80,sh:40,fuzz:2, flen:1},
+  linen: {thick:70,hi:35,sh:55,fuzz:8, flen:2},
+  mohair:{thick:60,hi:50,sh:45,fuzz:90,flen:7},
+};
+
+// ── STITCH TILE CACHE ────────────────────────────────────────────────────
+const tileCache={};
+function invalidate(){Object.keys(tileCache).forEach(k=>delete tileCache[k]);cachedMap=null;}
+
+function getTile(sw,sh,color){
+  const k=`${sw}_${sh}_${color}_${S.thick}_${S.hi}_${S.sh}_${S.fuzz}_${S.flen}_${S.yarn}`;
+  if(tileCache[k])return tileCache[k];
+  const off=document.createElement('canvas');
+  off.width=sw;off.height=sh;
+  const oc=off.getContext('2d');
+  drawStitch(oc,sw,sh,color);
+  tileCache[k]=off;
+  return off;
+}
+
+function drawStitch(oc,sw,sh,color){
+  const r=(sw*(S.thick/100))/2;
+  const cx=sw*0.5,bot=sh*0.80,top=sh*0.18;
+  const lx=sw*0.1,rx=sw*0.9;
+  const lcp1x=cx-sw*0.15,lcp1y=bot-sh*0.25;
+  const lcp2x=cx-sw*0.35,lcp2y=top+sh*0.25;
+  const rcp1x=cx+sw*0.15,rcp1y=bot-sh*0.25;
+  const rcp2x=cx+sw*0.35,rcp2y=top+sh*0.25;
+
+  // Yarn-type modifiers
+  const isShiny=S.yarn==='silk';
+  const isMohair=S.yarn==='mohair';
+  const isChunky=S.yarn==='chunky';
+
+  const hiC=adjustColor(color,S.hi/100*0.45*(isShiny?1.6:1));
+  const shC=adjustColor(color,-S.sh/100*0.55);
+  const edC=adjustColor(color,-S.sh/100*0.35);
+
+  function tube(cp1x,cp1y,cp2x,cp2y,sx,sy,ex,ey){
+    // Shadow
+    oc.save();oc.translate(0,r*0.28);
+    oc.strokeStyle=shC;oc.lineWidth=r*2.3;oc.lineCap='round';
+    oc.beginPath();oc.moveTo(sx,sy);oc.bezierCurveTo(cp1x,cp1y,cp2x,cp2y,ex,ey);oc.stroke();
+    oc.restore();
+    // Base
+    oc.strokeStyle=color;oc.lineWidth=r*2.05;oc.lineCap='round';
+    oc.beginPath();oc.moveTo(sx,sy);oc.bezierCurveTo(cp1x,cp1y,cp2x,cp2y,ex,ey);oc.stroke();
+    // Highlight
+    oc.save();oc.translate(0,-r*(isShiny?0.4:0.28));
+    oc.strokeStyle=hiC;oc.lineWidth=r*(isShiny?1.1:0.75);oc.lineCap='round';
+    oc.beginPath();oc.moveTo(sx,sy);oc.bezierCurveTo(cp1x,cp1y,cp2x,cp2y,ex,ey);oc.stroke();
+    oc.restore();
+    // Secondary highlight for silk
+    if(isShiny){
+      oc.save();oc.translate(0,-r*0.15);
+      oc.strokeStyle=adjustColor(color,0.35);oc.lineWidth=r*0.3;oc.lineCap='round';oc.globalAlpha=0.5;
+      oc.beginPath();oc.moveTo(sx,sy);oc.bezierCurveTo(cp1x,cp1y,cp2x,cp2y,ex,ey);oc.stroke();
+      oc.restore();
+    }
+    // Chunky texture lines
+    if(isChunky){
+      oc.save();oc.strokeStyle=adjustColor(color,-0.08);oc.lineWidth=r*0.4;oc.lineCap='round';oc.globalAlpha=0.3;
+      oc.save();oc.translate(-r*0.7,0);
+      oc.beginPath();oc.moveTo(sx,sy);oc.bezierCurveTo(cp1x,cp1y,cp2x,cp2y,ex,ey);oc.stroke();oc.restore();
+      oc.save();oc.translate(r*0.7,0);
+      oc.beginPath();oc.moveTo(sx,sy);oc.bezierCurveTo(cp1x,cp1y,cp2x,cp2y,ex,ey);oc.stroke();oc.restore();
+      oc.restore();
+    }
+  }
+
+  // Bottom arc
+  const ar=sw*0.18;
+  oc.strokeStyle=shC;oc.lineWidth=r*2.2;oc.lineCap='round';
+  oc.beginPath();oc.arc(cx,bot-ar*0.3,ar,Math.PI*0.05,Math.PI*0.95);oc.stroke();
+  oc.strokeStyle=color;oc.lineWidth=r*2.0;
+  oc.beginPath();oc.arc(cx,bot-ar*0.3,ar,Math.PI*0.05,Math.PI*0.95);oc.stroke();
+  oc.save();oc.translate(0,-r*0.25);
+  oc.strokeStyle=hiC;oc.lineWidth=r*0.65;
+  oc.beginPath();oc.arc(cx,bot-ar*0.3,ar,Math.PI*0.1,Math.PI*0.9);oc.stroke();
+  oc.restore();
+
+  // Arms
+  tube(lcp1x,lcp1y,lcp2x,lcp2y,cx,bot,lx,top);
+  tube(rcp1x,rcp1y,rcp2x,rcp2y,cx,bot,rx,top);
+
+  // Top loops
+  [lx,rx].forEach(x=>{
+    oc.strokeStyle=shC;oc.lineWidth=r*0.95;oc.lineCap='round';
+    oc.beginPath();oc.ellipse(x,top+r*0.1,r*0.62,r*0.42,0,0,Math.PI*2);oc.stroke();
+    oc.strokeStyle=color;oc.lineWidth=r*0.82;
+    oc.beginPath();oc.ellipse(x,top+r*0.1,r*0.62,r*0.42,0,0,Math.PI*2);oc.stroke();
+    oc.strokeStyle=hiC;oc.lineWidth=r*0.28;
+    oc.beginPath();oc.ellipse(x,top,r*0.55,r*0.3,0,0,Math.PI);oc.stroke();
+  });
+
+  // Feathers — realistic fiber hairs radiating from yarn surface
+  if(S.fuzz>0){
+    const cnt=Math.round(S.fuzz*0.2);
+    const flen=S.flen;
+    oc.save();
+    for(let i=0;i<cnt;i++){
+      const t=Math.random();
+      // Sample along left arm approximate path
+      const side=Math.random()<0.5?-1:1;
+      const bx=cx+side*(cx-lx)*t*(0.8+Math.random()*0.4);
+      const by=bot+(top-bot)*t+Math.random()*sh*0.15;
+      const angle=Math.random()*Math.PI*2;
+      const fl=flen*(0.5+Math.random()*1.2);
+      // Feathers curve slightly
+      const ctrl=fl*0.4;
+      oc.strokeStyle=adjustColor(color,0.15+Math.random()*0.15);
+      oc.lineWidth=0.3+Math.random()*0.35;
+      oc.lineCap='round';
+      oc.globalAlpha=0.3+Math.random()*0.35;
+      oc.beginPath();
+      oc.moveTo(bx,by);
+      oc.quadraticCurveTo(
+        bx+Math.cos(angle)*ctrl+Math.random()*2,
+        by+Math.sin(angle)*ctrl+Math.random()*2,
+        bx+Math.cos(angle)*fl,by+Math.sin(angle)*fl
+      );
+      oc.stroke();
+    }
+    // Mohair gets extra long wispy feathers
+    if(isMohair){
+      for(let i=0;i<cnt*2;i++){
+        const bx=Math.random()*sw;
+        const by=Math.random()*sh;
+        const angle=Math.random()*Math.PI*2;
+        const fl=flen*(1+Math.random()*2.5);
+        oc.strokeStyle=adjustColor(color,0.2+Math.random()*0.2);
+        oc.lineWidth=0.2+Math.random()*0.3;
+        oc.globalAlpha=0.15+Math.random()*0.2;
+        oc.beginPath();
+        oc.moveTo(bx,by);
+        oc.lineTo(bx+Math.cos(angle)*fl,by+Math.sin(angle)*fl);
+        oc.stroke();
+      }
+    }
+    oc.restore();
+  }
+}
+
+// ── PIXEL FONT 5×7 ──────────────────────────────────────────────────────
+const F={'A':[[0,1,1,1,0],[1,0,0,0,1],[1,0,0,0,1],[1,1,1,1,1],[1,0,0,0,1],[1,0,0,0,1],[1,0,0,0,1]],'B':[[1,1,1,1,0],[1,0,0,0,1],[1,0,0,0,1],[1,1,1,1,0],[1,0,0,0,1],[1,0,0,0,1],[1,1,1,1,0]],'C':[[0,1,1,1,1],[1,0,0,0,0],[1,0,0,0,0],[1,0,0,0,0],[1,0,0,0,0],[1,0,0,0,0],[0,1,1,1,1]],'D':[[1,1,1,1,0],[1,0,0,0,1],[1,0,0,0,1],[1,0,0,0,1],[1,0,0,0,1],[1,0,0,0,1],[1,1,1,1,0]],'E':[[1,1,1,1,1],[1,0,0,0,0],[1,0,0,0,0],[1,1,1,1,0],[1,0,0,0,0],[1,0,0,0,0],[1,1,1,1,1]],'F':[[1,1,1,1,1],[1,0,0,0,0],[1,0,0,0,0],[1,1,1,1,0],[1,0,0,0,0],[1,0,0,0,0],[1,0,0,0,0]],'G':[[0,1,1,1,1],[1,0,0,0,0],[1,0,0,0,0],[1,0,1,1,1],[1,0,0,0,1],[1,0,0,0,1],[0,1,1,1,1]],'H':[[1,0,0,0,1],[1,0,0,0,1],[1,0,0,0,1],[1,1,1,1,1],[1,0,0,0,1],[1,0,0,0,1],[1,0,0,0,1]],'I':[[1,1,1,1,1],[0,0,1,0,0],[0,0,1,0,0],[0,0,1,0,0],[0,0,1,0,0],[0,0,1,0,0],[1,1,1,1,1]],'J':[[0,0,1,1,1],[0,0,0,0,1],[0,0,0,0,1],[0,0,0,0,1],[1,0,0,0,1],[1,0,0,0,1],[0,1,1,1,0]],'K':[[1,0,0,1,0],[1,0,1,0,0],[1,1,0,0,0],[1,0,0,0,0],[1,1,0,0,0],[1,0,1,0,0],[1,0,0,1,0]],'L':[[1,0,0,0,0],[1,0,0,0,0],[1,0,0,0,0],[1,0,0,0,0],[1,0,0,0,0],[1,0,0,0,0],[1,1,1,1,1]],'M':[[1,0,0,0,1],[1,1,0,1,1],[1,0,1,0,1],[1,0,0,0,1],[1,0,0,0,1],[1,0,0,0,1],[1,0,0,0,1]],'N':[[1,0,0,0,1],[1,1,0,0,1],[1,0,1,0,1],[1,0,0,1,1],[1,0,0,0,1],[1,0,0,0,1],[1,0,0,0,1]],'O':[[0,1,1,1,0],[1,0,0,0,1],[1,0,0,0,1],[1,0,0,0,1],[1,0,0,0,1],[1,0,0,0,1],[0,1,1,1,0]],'P':[[1,1,1,1,0],[1,0,0,0,1],[1,0,0,0,1],[1,1,1,1,0],[1,0,0,0,0],[1,0,0,0,0],[1,0,0,0,0]],'Q':[[0,1,1,1,0],[1,0,0,0,1],[1,0,0,0,1],[1,0,0,0,1],[1,0,1,0,1],[1,0,0,1,0],[0,1,1,0,1]],'R':[[1,1,1,1,0],[1,0,0,0,1],[1,0,0,0,1],[1,1,1,1,0],[1,0,1,0,0],[1,0,0,1,0],[1,0,0,0,1]],'S':[[0,1,1,1,1],[1,0,0,0,0],[1,0,0,0,0],[0,1,1,1,0],[0,0,0,0,1],[0,0,0,0,1],[1,1,1,1,0]],'T':[[1,1,1,1,1],[0,0,1,0,0],[0,0,1,0,0],[0,0,1,0,0],[0,0,1,0,0],[0,0,1,0,0],[0,0,1,0,0]],'U':[[1,0,0,0,1],[1,0,0,0,1],[1,0,0,0,1],[1,0,0,0,1],[1,0,0,0,1],[1,0,0,0,1],[0,1,1,1,0]],'V':[[1,0,0,0,1],[1,0,0,0,1],[1,0,0,0,1],[1,0,0,0,1],[0,1,0,1,0],[0,1,0,1,0],[0,0,1,0,0]],'W':[[1,0,0,0,1],[1,0,0,0,1],[1,0,1,0,1],[1,0,1,0,1],[1,0,1,0,1],[1,1,0,1,1],[1,0,0,0,1]],'X':[[1,0,0,0,1],[0,1,0,1,0],[0,0,1,0,0],[0,0,1,0,0],[0,0,1,0,0],[0,1,0,1,0],[1,0,0,0,1]],'Y':[[1,0,0,0,1],[0,1,0,1,0],[0,0,1,0,0],[0,0,1,0,0],[0,0,1,0,0],[0,0,1,0,0],[0,0,1,0,0]],'Z':[[1,1,1,1,1],[0,0,0,1,0],[0,0,1,0,0],[0,1,0,0,0],[0,1,0,0,0],[1,0,0,0,0],[1,1,1,1,1]],' ':[[0,0,0,0,0],[0,0,0,0,0],[0,0,0,0,0],[0,0,0,0,0],[0,0,0,0,0],[0,0,0,0,0],[0,0,0,0,0]],'!':[[0,0,1,0,0],[0,0,1,0,0],[0,0,1,0,0],[0,0,1,0,0],[0,0,0,0,0],[0,0,0,0,0],[0,0,1,0,0]],'?':[[0,1,1,1,0],[1,0,0,0,1],[0,0,0,1,0],[0,0,1,0,0],[0,0,1,0,0],[0,0,0,0,0],[0,0,1,0,0]],'0':[[0,1,1,1,0],[1,0,0,0,1],[1,0,0,1,1],[1,0,1,0,1],[1,1,0,0,1],[1,0,0,0,1],[0,1,1,1,0]],'1':[[0,0,1,0,0],[0,1,1,0,0],[0,0,1,0,0],[0,0,1,0,0],[0,0,1,0,0],[0,0,1,0,0],[0,1,1,1,0]],'2':[[0,1,1,1,0],[1,0,0,0,1],[0,0,0,1,0],[0,0,1,0,0],[0,1,0,0,0],[1,0,0,0,0],[1,1,1,1,1]],'3':[[1,1,1,1,0],[0,0,0,0,1],[0,0,0,0,1],[0,1,1,1,0],[0,0,0,0,1],[0,0,0,0,1],[1,1,1,1,0]]};
+
+// ── MAP BUILD ────────────────────────────────────────────────────────────
+function buildMap(){
+  const W=canvas.width,H=canvas.height;
+  const sw=S.sz,sh=Math.round(sw*1.18);
+  const sc=S.sc,charW=5*sc+sc,charH=7*sc;
+  const cols=Math.ceil(W/sw)+2,rows=Math.ceil(H/sh)+2;
+  const map=new Uint8Array(cols*rows);
+
+  if(importedImg){
+    // Rasterise imported image into map, scaled by imgScale
+    const tmp=document.createElement('canvas');
+    tmp.width=cols; tmp.height=rows;
+    const tc=tmp.getContext('2d');
+    // Scale: 100% = fill canvas, <100% = smaller centered, >100% = cropped zoom
+    const sc2=S.imgScale/100;
+    const iw=cols*sc2, ih=rows*sc2;
+    const ox=(cols-iw)/2, oy=(rows-ih)/2;
+    tc.drawImage(importedImg, ox, oy, iw, ih);
+    const px=tc.getImageData(0,0,cols,rows).data;
+    for(let i=0;i<cols*rows;i++){
+      const a=px[i*4+3],r2=px[i*4],g2=px[i*4+1],b2=px[i*4+2];
+      const lum=(r2*0.299+g2*0.587+b2*0.114);
+      map[i]=(a>30&&lum<200)?1:0;
+    }
+  } else {
+    const lines=S.text.split('\n').map(l=>l.trim().toUpperCase()).filter(l=>l.length>0);
+    // Repeat fill
+    const rep=S.repeat;
+    const textH=lines.length*charH+(lines.length-1)*S.gap;
+    for(let ri=0;ri<rep;ri++){
+      for(let ci2=0;ci2<rep;ci2++){
+        const offX=Math.round((cols/rep)*ci2);
+        const offY=Math.round((rows/rep)*ri);
+        const blockH=Math.floor(rows/rep);
+        const blockW=Math.floor(cols/rep);
+        const startRow=offY+Math.round((blockH-textH)/2);
+        lines.forEach((word,li)=>{
+          const wordW=word.length*charW-sc;
+          const startCol=offX+Math.round((blockW-wordW)/2);
+          const lineRow=startRow+li*(charH+S.gap);
+          for(let c=0;c<word.length;c++){
+            const glyph=F[word[c]]||F[' '];
+            for(let gy=0;gy<7;gy++) for(let gx=0;gx<5;gx++){
+              if(!glyph[gy][gx])continue;
+              for(let dy=0;dy<sc;dy++) for(let dx=0;dx<sc;dx++){
+                const col=startCol+c*charW+gx*sc+dx;
+                const row=lineRow+gy*sc+dy;
+                if(col>=0&&col<cols&&row>=0&&row<rows) map[row*cols+col]=1;
+              }
+            }
+          }
+        });
+      }
+    }
+  }
+  cachedMap=map;mapCols=cols;mapRows=rows;mapSw=sw;mapSh=sh;
+  return {map,cols,rows,sw,sh};
+}
+
+function getMap(){
+  if(cachedMap&&mapSw===S.sz) return {map:cachedMap,cols:mapCols,rows:mapRows,sw:mapSw,sh:mapSh};
+  return buildMap();
+}
+
+function easeIO(x){const e=2.2;return x<0.5?Math.pow(2,e-1)*Math.pow(x,e):1-Math.pow(-2*x+2,e)/2;}
+
+// ── DRAW FRAME ───────────────────────────────────────────────────────────
+function drawFrame(){
+  const W=canvas.width,H=canvas.height;
+  const {map,cols,rows,sw,sh}=getMap();
+  const bgT=getTile(sw,sh,S.bg);
+  const txT=getTile(sw,sh,S.tx);
+
+  // Always fill with full fabric first — no plain background ever visible
+  for(let r=0;r<rows;r++) for(let c2=0;c2<cols;c2++)
+    ctx.drawImage(map[r*cols+c2]?txT:bgT, c2*sw, r*sh);
+
+  if(S.motion==='none'){
+    // already drawn above
+
+  } else if(S.motion==='arcade'){
+    const spd = S.mspeed*0.8;
+    if(S.arcadeDir==='horizontal'){
+      // Rows march left/right alternating
+      for(let r=0;r<rows;r++){
+        const dir=(r%2===0)?1:-1;
+        const raw=Math.floor(T*spd*dir);
+        const offset=((raw%(cols*sw))+(cols*sw))%(cols*sw);
+        ctx.save();
+        ctx.beginPath();ctx.rect(0,r*sh,W,sh+1);ctx.clip();
+        for(let rep=-1;rep<Math.ceil(W/(cols*sw))+2;rep++){
+          const dx=rep*(cols*sw)-offset;
+          for(let c2=0;c2<cols;c2++)
+            ctx.drawImage(map[r*cols+c2]?txT:bgT, dx+c2*sw, r*sh);
+        }
+        ctx.restore();
+      }
+    } else {
+      // Columns march up/down alternating
+      for(let c2=0;c2<cols;c2++){
+        const dir=(c2%2===0)?1:-1;
+        const raw=Math.floor(T*spd*dir);
+        const offset=((raw%(rows*sh))+(rows*sh))%(rows*sh);
+        ctx.save();
+        ctx.beginPath();ctx.rect(c2*sw,0,sw+1,H);ctx.clip();
+        for(let rep=-1;rep<Math.ceil(H/(rows*sh))+2;rep++){
+          const dy=rep*(rows*sh)-offset;
+          for(let r=0;r<rows;r++)
+            ctx.drawImage(map[r*cols+c2]?txT:bgT, c2*sw, dy+r*sh);
+        }
+        ctx.restore();
+      }
+    }
+
+
+  }
+  T++;
+}
+
+
+// ── LOOP ─────────────────────────────────────────────────────────────────
+function loop(){
+  if(playing) drawFrame();
+  rafId=requestAnimationFrame(loop);
+}
+
+// ── PNG SEQUENCE ─────────────────────────────────────────────────────────
+let exportRunning=false;
+async function exportSeq(){
+  if(exportRunning)return;
+  const prog=document.getElementById('progWrap');
+  const bar=document.getElementById('progBar');
+  const lbl=document.getElementById('progLbl');
+  prog.style.display='block';lbl.style.display='block';
+
+  if(!window.JSZip){
+    lbl.textContent='Loading JSZip…';
+    await new Promise((res,rej)=>{
+      const s=document.createElement('script');
+      s.src='https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js';
+      s.onload=res;s.onerror=rej;document.head.appendChild(s);
+    });
+  }
+
+  exportRunning=true;
+  const wasPlaying=playing;playing=false;
+  if(rafId)cancelAnimationFrame(rafId);
+
+  const spd=Math.abs(S.mspeed)||1;
+  const framesPerLoop=Math.round(600/spd);
+  const totalFrames=framesPerLoop*2;
+  const savedT=T;
+  T=0;knitProg=0;unravelPh=0;
+  cachedMap=null;
+
+  const zip=new JSZip();
+  const folder=zip.folder('knit_frames');
+  for(let f=0;f<totalFrames;f++){
+    drawFrame();
+    folder.file(`frame_${String(f).padStart(4,'0')}.png`,canvas.toDataURL('image/png').split(',')[1],{base64:true});
+    bar.style.width=Math.round((f+1)/totalFrames*70)+'%';
+    lbl.textContent=`Rendering ${f+1}/${totalFrames}…`;
+    if(f%4===0)await new Promise(r=>setTimeout(r,0));
+  }
+
+  lbl.textContent='Zipping…';bar.style.width='85%';
+  const blob=await zip.generateAsync({type:'blob'},m=>{bar.style.width=(85+m.percent*0.15)+'%';});
+  const a=document.createElement('a');a.download='knit_frames.zip';a.href=URL.createObjectURL(blob);a.click();
+
+  T=savedT;playing=wasPlaying;exportRunning=false;
+  prog.style.display='none';lbl.style.display='none';bar.style.width='0%';
+  rafId=requestAnimationFrame(loop);
+}
+
+// ── IMAGE IMPORT ─────────────────────────────────────────────────────────
+function loadImg(file){
+  const reader=new FileReader();
+  reader.onload=e=>{
+    if(file.type==='image/svg+xml'){
+      const blob=new Blob([e.target.result],{type:'image/svg+xml'});
+      const url=URL.createObjectURL(blob);
+      const img=new Image();
+      img.onload=()=>{importedImg=img;cachedMap=null;document.getElementById('imgClearRow').style.display='block';};
+      img.src=url;
+    } else {
+      const img=new Image();
+      img.onload=()=>{importedImg=img;cachedMap=null;document.getElementById('imgClearRow').style.display='block';};
+      img.src=e.target.result;
+    }
+  };
+  if(file.type==='image/svg+xml') reader.readAsText(file);
+  else reader.readAsDataURL(file);
+}
+
+// ── PRESETS ───────────────────────────────────────────────────────────────
+const PALS=[
+  {bg:'#4a6fa5',tx:'#e8c4b0'},{bg:'#8b2020',tx:'#f0e0c0'},
+  {bg:'#2d6e3e',tx:'#e8f0b0'},{bg:'#2a1a4a',tx:'#ffb0d8'},
+  {bg:'#1a1a1a',tx:'#c8ff00'},{bg:'#5c3d1e',tx:'#f5d090'},
+  {bg:'#c8501a',tx:'#e8e0ff'},{bg:'#e8e0d0',tx:'#3a2010'},
+  {bg:'#1e3a5c',tx:'#ff6b35'},{bg:'#4a2060',tx:'#40e0b0'},
+];
+// ── WILD RANDOM ──────────────────────────────────────────────────────────
+const WILD_WORDS=[
+  'FORM','VOID','NOISE','LOOP','GRID','WAVE','KNIT','YARN',
+  'DARK','LIGHT','RAW','BURN','FLUX','FOLD','EDGE','CODE',
+  'VOID','FUZZ','BEAT','SINE','WARP','WEFT','NODE','LOOM',
+  'INK','SILK','BONE','RUST','GLOW','FADE','DEEP','WILD',
+];
+
+function rnd(a,b){return a+Math.random()*(b-a);}
+function pick(arr){return arr[Math.floor(Math.random()*arr.length)];}
+
+function applyWildPattern(){
+  const {map,cols,rows}=buildMap();
+
+  // Pick 1–3 pattern layers and composite them
+  const numLayers=1+Math.floor(Math.random()*3);
+  const layers=[];
+
+  for(let l=0;l<numLayers;l++){
+    const pat=pick(['checker','stripes','diagonal','zigzag','diamond',
+                    'noise','circles','cross','spiral','herring',
+                    'labyrinth','moiré','scatter','letters','waves2d']);
+    const freq=1+Math.random()*8;
+    const phase=Math.random()*Math.PI*2;
+    const amp=0.3+Math.random()*0.7;
+    const ox=Math.random()*cols, oy=Math.random()*rows;
+    layers.push({pat,freq,phase,amp,ox,oy});
+  }
+
+  for(let r=0;r<rows;r++){
+    for(let c2=0;c2<cols;c2++){
+      let acc=0;
+      for(const {pat,freq,phase,amp,ox,oy} of layers){
+        const x=c2-ox, y=r-oy;
+        let v=0;
+        switch(pat){
+          case 'checker':    v=(Math.floor(c2/freq)+Math.floor(r/freq))%2;break;
+          case 'stripes':    v=Math.floor(c2/freq)%2;break;
+          case 'diagonal':   v=Math.floor((c2+r)/freq)%2;break;
+          case 'zigzag':     v=Math.floor((c2+(Math.floor(r/freq)%2?cols-1-c2:c2))/freq)%2;break;
+          case 'diamond':    v=Math.floor((Math.abs(x)+Math.abs(y))/freq)%2;break;
+          case 'noise':      v=(Math.sin(c2*0.71+phase)*Math.sin(r*1.31+phase*0.7))>0?1:0;break;
+          case 'circles':    v=Math.floor(Math.sqrt(x*x+y*y)/freq)%2;break;
+          case 'cross':      v=(c2%Math.max(1,Math.round(freq))===0||r%Math.max(1,Math.round(freq))===0)?1:0;break;
+          case 'spiral':{
+            const angle=Math.atan2(y,x);
+            const dist=Math.sqrt(x*x+y*y);
+            v=Math.floor((dist/freq+angle/Math.PI)*2)%2;break;}
+          case 'herring':    v=Math.floor((c2+Math.floor(r/freq)*Math.floor(freq/2))/freq)%2;break;
+          case 'labyrinth':  v=(Math.floor(c2/freq)+Math.floor(r/freq))%2===0?(c2%Math.max(1,Math.round(freq))===0?1:0):(r%Math.max(1,Math.round(freq))===0?1:0);break;
+          case 'moiré':      v=(Math.sin(c2/freq+phase)*Math.cos(r/freq*1.1))>0?1:0;break;
+          case 'scatter':    v=Math.random()<amp*0.5?1:0;break;
+          case 'letters':{
+            // Stamp random letters into the map
+            const lsz=Math.max(1,Math.round(freq));
+            const gc=Math.floor(c2/6/lsz), gr=Math.floor(r/8/lsz);
+            const seed=(gc*7+gr*13)%26;
+            const ch=String.fromCharCode(65+seed);
+            const glyph=F[ch]||F['A'];
+            const lc=Math.floor((c2/lsz)%6), lr=Math.floor((r/lsz)%8);
+            v=(lr<7&&lc<5)?glyph[lr][lc]:0;break;}
+          case 'waves2d':    v=(Math.sin(c2/freq+phase)+Math.sin(r/freq*0.8+phase*1.3))>0.2?1:0;break;
+        }
+        acc+=v*amp;
+      }
+      map[r*cols+c2]=acc>0.5?1:0;
+    }
+  }
+  cachedMap=map;
+}
+
+function randomise(){
+  invalidate();
+
+  // Wild color — sometimes monochrome, sometimes high contrast, sometimes analogous
+  const mode=pick(['contrast','mono','neon','earth','ice','fire','pastel']);
+  let bg,tx;
+  switch(mode){
+    case 'contrast': {const p=pick(PALS);bg=p.bg;tx=p.tx;break;}
+    case 'mono':     {const h=Math.floor(Math.random()*360);bg=`hsl(${h},20%,12%)`;tx=`hsl(${h},30%,80%)`;break;}
+    case 'neon':     {bg='#0a0a0a';tx=pick(['#ff2d55','#00e5ff','#c8ff00','#ff6b35','#b060ff','#00ffaa']);break;}
+    case 'earth':    {bg=pick(['#2a1a0c','#1a2a0c','#1a0c2a']);tx=pick(['#f5d090','#c8e090','#d090f5']);break;}
+    case 'ice':      {bg='#0a1525';tx=pick(['#a0d8ff','#d0f0ff','#80c0ff']);break;}
+    case 'fire':     {bg='#1a0500';tx=pick(['#ff6b00','#ffb300','#ff3300']);break;}
+    case 'pastel':   {bg=pick(['#f0e8d8','#d8e8f0','#e8d8f0']);tx=pick(['#8b4513','#134568','#681345']);break;}
+  }
+  S.bg=bg; S.tx=tx;
+
+  // Wild yarn
+  S.sz=pick([8,10,12,14,16,18,20,22,24,28,32]);
+  const yarn=pick(Object.keys(YARN_TYPES));
+  S.yarn=yarn; Object.assign(S,YARN_TYPES[yarn]);
+  // Override with wilder values
+  S.hi=Math.round(rnd(20,90));
+  S.sh=Math.round(rnd(20,90));
+  S.fuzz=Math.round(rnd(0,85));
+  S.flen=+rnd(1,8).toFixed(1);
+  S.thick=Math.round(rnd(40,95));
+
+  // Wild motion — randomly pick 8-bit or static, random direction
+  const useAnim=Math.random()>0.35;
+  S.motion=useAnim?'arcade':'none';
+  if(useAnim){
+    S.arcadeDir=pick(['horizontal','vertical']);
+    S.mspeed=+rnd(0.5,4).toFixed(1);
+    // Sync motion pills
+    document.querySelectorAll('[data-m]').forEach(b=>{
+      b.classList.toggle('on',b.dataset.m===S.motion);
+    });
+    document.getElementById('arcadeControls').style.display='';
+    document.getElementById('arcadePanel').style.display='';
+    document.getElementById('rMSpeed').value=S.mspeed;
+    document.getElementById('vMSpeed').textContent=S.mspeed.toFixed(1);
+    const isH=S.arcadeDir==='horizontal';
+    document.getElementById('arcadeH').classList.toggle('on',isH);
+    document.getElementById('arcadeV').classList.toggle('on',!isH);
+  } else {
+    document.querySelectorAll('[data-m]').forEach(b=>b.classList.toggle('on',b.dataset.m==='none'));
+    document.getElementById('arcadeControls').style.display='none';
+    document.getElementById('arcadePanel').style.display='none';
+  }
+
+  // Wild text — random word(s) OR pattern
+  const useText=Math.random()>0.4;
+  if(useText && !importedImg){
+    const numLines=pick([1,1,2,2,3]);
+    const words=[];
+    for(let i=0;i<numLines;i++) words.push(pick(WILD_WORDS));
+    S.text=words.join('\n');
+    document.getElementById('textInput').value=S.text;
+    // Random repeat
+    S.repeat=pick([1,1,1,2,2,3,4]);
+    S.sc=pick([2,3,4,5,6]);
+    document.getElementById('rRepeat').value=S.repeat;
+    document.getElementById('vRepeat').textContent=S.repeat+'×';
+    document.getElementById('rSc').value=S.sc;
+    document.getElementById('vSc').textContent=S.sc;
+    cachedMap=null;
+  } else if(!importedImg){
+    applyWildPattern();
+  }
+
+  syncUI();
+  T=0;
+}
+function syncUI(){
+  document.getElementById('cBg').value=S.bg;document.getElementById('swBg').style.background=S.bg;
+  document.getElementById('cTx').value=S.tx;document.getElementById('swTx').style.background=S.tx;
+  document.getElementById('rSz').value=S.sz;document.getElementById('vSz').textContent=S.sz;
+  document.getElementById('rThick').value=S.thick;document.getElementById('vThick').textContent=S.thick+'%';
+  document.getElementById('rHi').value=S.hi;document.getElementById('vHi').textContent=S.hi;
+  document.getElementById('rSh').value=S.sh;document.getElementById('vSh').textContent=S.sh;
+  document.getElementById('rFuzz').value=S.fuzz;document.getElementById('vFuzz').textContent=S.fuzz;
+  document.getElementById('rFLen').value=S.flen;document.getElementById('vFLen').textContent=S.flen;
+  document.querySelectorAll('[data-yarn]').forEach(b=>b.classList.toggle('on',b.dataset.yarn===S.yarn));
+}
+
+// ── CONTROLS WIRING ──────────────────────────────────────────────────────
+function rw(id,key,parse,vid,fmt,inv){
+  document.getElementById(id).addEventListener('input',e=>{
+    S[key]=parse(e.target.value);
+    if(vid)document.getElementById(vid).textContent=fmt?fmt(S[key]):S[key];
+    if(inv)invalidate();
+  });
+}
+rw('rSz','sz',parseInt,'vSz',null,true);
+rw('rSc','sc',parseInt,'vSc',null,true);
+rw('rGap','gap',parseInt,'vGap',null,true);
+rw('rRepeat','repeat',parseInt,'vRepeat',v=>v+'×',true);
+rw('rThick','thick',parseInt,'vThick',v=>v+'%',true);
+rw('rHi','hi',parseInt,'vHi',null,true);
+rw('rSh','sh',parseInt,'vSh',null,true);
+rw('rFuzz','fuzz',parseInt,'vFuzz',null,true);
+rw('rFLen','flen',parseFloat,'vFLen',null,true);
+
+
+document.getElementById('textInput').addEventListener('input',e=>{S.text=e.target.value;invalidate();});
+
+document.querySelectorAll('[data-yarn]').forEach(b=>{
+  b.addEventListener('click',()=>{
+    document.querySelectorAll('[data-yarn]').forEach(x=>x.classList.remove('on'));
+    b.classList.add('on');S.yarn=b.dataset.yarn;
+    Object.assign(S,YARN_TYPES[S.yarn]);
+    syncUI();invalidate();
+  });
+});
+
+document.querySelectorAll('[data-m]').forEach(b=>{
+  b.addEventListener('click',()=>{
+    document.querySelectorAll('[data-m]').forEach(x=>x.classList.remove('on'));
+    b.classList.add('on'); S.motion=b.dataset.m;
+    T=0; cachedMap=null;
+    // Show/hide sub-panels
+    document.getElementById('arcadeControls').style.display  = S.motion==='arcade'     ? '' : 'none';
+    document.getElementById('arcadePanel').style.display     = S.motion==='arcade'     ? '' : 'none';
+  });
+});
+
+// Arcade controls
+document.getElementById('rMSpeed').addEventListener('input',e=>{
+  S.mspeed=parseFloat(e.target.value);
+  document.getElementById('vMSpeed').textContent=S.mspeed.toFixed(1);
+});
+document.getElementById('arcadeH').addEventListener('click',()=>{
+  S.arcadeDir='horizontal';
+  document.getElementById('arcadeH').classList.add('on');
+  document.getElementById('arcadeV').classList.remove('on');
+});
+document.getElementById('arcadeV').addEventListener('click',()=>{
+  S.arcadeDir='vertical';
+  document.getElementById('arcadeV').classList.add('on');
+  document.getElementById('arcadeH').classList.remove('on');
+});
+
+function wireCol(ci,si,key){
+  document.getElementById(ci).addEventListener('input',e=>{
+    S[key]=e.target.value;document.getElementById(si).style.background=e.target.value;invalidate();
+  });
+}
+wireCol('cBg','swBg','bg');wireCol('cTx','swTx','tx');
+
+// Image import
+const imgDrop=document.getElementById('imgDrop');
+const imgFile=document.getElementById('imgFile');
+imgDrop.addEventListener('click',()=>imgFile.click());
+imgFile.addEventListener('change',e=>{if(e.target.files[0])loadImg(e.target.files[0]);e.target.value='';});
+imgDrop.addEventListener('dragover',e=>{e.preventDefault();imgDrop.classList.add('over');});
+imgDrop.addEventListener('dragleave',()=>imgDrop.classList.remove('over'));
+imgDrop.addEventListener('drop',e=>{
+  e.preventDefault();imgDrop.classList.remove('over');
+  const f=e.dataTransfer.files[0];
+  if(f&&(f.type.startsWith('image/')||f.name.endsWith('.svg')))loadImg(f);
+});
+document.getElementById('imgClear').addEventListener('click',()=>{
+  importedImg=null; cachedMap=null;
+  document.getElementById('imgClearRow').style.display='none';
+});
+document.getElementById('rImgScale').addEventListener('input',e=>{
+  S.imgScale=parseInt(e.target.value);
+  document.getElementById('vImgScale').textContent=S.imgScale+'%';
+  cachedMap=null;
+});
+
+document.getElementById('btnPlay').addEventListener('click',()=>{
+  playing=!playing;
+  document.getElementById('btnPlay').textContent=playing?'⏸':'▶';
+});
+document.getElementById('btnRand').addEventListener('click',randomise);
+document.getElementById('btnRand2').addEventListener('click',randomise);
+document.getElementById('savePng').addEventListener('click',()=>{
+  const a=document.createElement('a');a.download='knit.png';a.href=canvas.toDataURL('image/png');a.click();
+});
+document.getElementById('saveSeq').addEventListener('click',exportSeq);
+
+document.addEventListener('keydown',e=>{
+  if(e.target.tagName==='INPUT'||e.target.tagName==='TEXTAREA')return;
+  if(e.code==='Space'){e.preventDefault();document.getElementById('btnPlay').click();}
+  if(e.code==='KeyR')randomise();
+  if(e.code==='KeyS')document.getElementById('savePng').click();
+});
+
+// ── INIT ─────────────────────────────────────────────────────────────────
+applySize();
+loop();
+</script>
+</body>
+</html>
